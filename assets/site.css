@@ -26,9 +26,12 @@
 .player-dialog[open] .player-window{max-height:100%;overflow:auto}
 .player-header>div{min-width:0;overflow-wrap:anywhere}
 .player-header h2{line-height:1.2}
-#playerEvent:not([hidden]){display:block;max-width:100%;margin:5px 0 2px;padding:0;border:0;background:transparent;color:var(--gold2);font-size:13px;line-height:1.35;text-align:left;overflow-wrap:anywhere;cursor:pointer}
-#playerEvent:hover,#playerEvent:focus-visible{text-decoration:underline;text-underline-offset:3px}
-@media(max-height:440px),(max-width:480px){#playerEvent:not([hidden]){font-size:12px;margin:3px 0 1px}}
+.player-meta:not([hidden]){display:flex;align-items:baseline;gap:5px;margin-top:4px;color:var(--muted);font-size:13px;line-height:1.35}
+.player-meta>span{flex:none}
+#playerEvent,#playerChannel{min-width:0;padding:0;border:0;background:transparent;color:var(--gold2);font:inherit;text-align:left;overflow-wrap:anywhere}
+#playerEvent,#playerChannel[href]{cursor:pointer}
+#playerEvent:hover,#playerEvent:focus-visible,#playerChannel[href]:hover,#playerChannel[href]:focus-visible{text-decoration:underline;text-underline-offset:3px}
+@media(max-height:440px),(max-width:480px){.player-meta:not([hidden]){font-size:12px;margin-top:3px}}
 .player-frame-wrap{width:100%;margin-inline:auto}
 .player-unavailable{overflow:auto;justify-content:safe center}
 @media(max-height:520px){

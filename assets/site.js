@@ -325,14 +325,15 @@
     $('#playerTitle').textContent=titleOf(video)||'Untitled video';
     const eventButton = $('#playerEvent');
     const eventName = eventOf(video);
-    eventButton.hidden = !eventName;
-    eventButton.textContent = eventName ? (state.lang === 'es' ? 'Evento: ' : 'Event: ') + eventName + ' ↗' : '';
+    $('#playerEventRow').hidden = !eventName;
+    eventButton.textContent = eventName ? eventName + ' ↗' : '';
     eventButton.onclick = eventName ? () => {
       closeDialog($('#playerDialog'));
       applyEventFilter(eventCanonical(video));
     } : null;
     const channelLink=$('#playerChannel'),channelName=val(video.channel_name,video.channel,''),channelId=String(video.channel_id||'').trim();
     channelLink.textContent=channelName;
+    $('#playerChannelRow').hidden = !channelName;
     if(channelName&&/^UC[A-Za-z0-9_-]{22}$/.test(channelId)){channelLink.href=`https://www.youtube.com/channel/${channelId}`;channelLink.hidden=false;}
     else{channelLink.removeAttribute('href');channelLink.hidden=!channelName;}
     direct.href=`https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
