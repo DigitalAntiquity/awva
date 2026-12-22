@@ -179,10 +179,36 @@
   function applyEventFilter(eventName) {
     $('#eventFilter').value=eventName;
     state.appliedFilters.event=eventName;
+    $('#sortSelect').value=eventSort;
     state.shown=state.pageSize;
     render();
     $('#collectionTitle').scrollIntoView({block:'start'});
   }
+  const preview=node('div','title-preview');
+  preview.setAttribute('aria-hidden','true');
+  let previewTimer;
+  function hidePreview(){
+    clearTimeout(previewTimer);
+    preview.remove();
+  }
+  function showPreview(event){
+    const button=event.currentTarget;
+    if(event.pointerType==='touch'||(event.type==='focus'&&!button.matches(':focus-visible')))return;
+    hidePreview();
+    previewTimer=setTimeout(()=>{
+      if(!button.isConnected)return;
+      preview.textContent=button.textContent;
+      document.body.append(preview);
+      const rect=button.getBoundingClientRect();
+      const left=Math.min(rect.left,innerWidth-preview.offsetWidth-12);
+      const above=rect.top-preview.offsetHeight-8;
+      preview.style.left=Math.max(12,left)+'px';
+      preview.style.top=(above>=8?above:Math.min(rect.bottom+8,innerHeight-preview.offsetHeight-8))+'px';
+    },300);
+  }
+  window.addEventListener('scroll',hidePreview,true);
+  window.addEventListener('resize',hidePreview);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')hidePreview();});
   function makeCard(video) {
     const card=node('article','video-card');
     const play=node('button','card-play');play.type='button';play.setAttribute('aria-label',state.lang==='es'?`Reproducir ${titleOf(video)}`:`Play ${titleOf(video)}`);play.addEventListener('click',()=>openPlayer(video,play));
@@ -195,6 +221,8 @@
     const category=categoryOf(video);if(category)body.append(node('p','card-category',category));const tags=termLocalized(video,'tags');if(tags.length)body.append(node('p','card-tags',tags.join(' · ')));
     const eventName=eventOf(video);if(eventName){const eventButton=node('button','card-event',`${state.lang==='es'?'Evento':'Event'}: ${eventName} ↗`);eventButton.type='button';eventButton.addEventListener('click',event=>{event.stopPropagation();applyEventFilter(eventCanonical(video));});body.append(eventButton);}
     const titleButton=node('button','card-title-button',titleOf(video)||'Untitled video');titleButton.type='button';titleButton.setAttribute('aria-label',state.lang==='es'?`Reproducir ${titleOf(video)}`:`Play ${titleOf(video)}`);titleButton.addEventListener('click',()=>openPlayer(video,titleButton));body.append(titleButton);
+    for(const type of ['pointerenter','focus'])titleButton.addEventListener(type,showPreview);
+    for(const type of ['pointerleave','blur','click'])titleButton.addEventListener(type,hidePreview);
     body.append(node('p','card-channel',val(video.channel_name,video.channel,'')));
     body.append(node('p','card-date',displayDate(uploadDate(video))));
     const report=node('button','card-report',t('reportLink'));report.type='button';report.addEventListener('click',event=>{event.stopPropagation();openFeedbackForm('report',video,report);});body.append(report);
@@ -206,7 +234,7 @@
     const controls=node('div','shelf-controls'),carousel=node('div','carousel');carousel.dataset.shelf=id;
     const left=node('button','carousel-arrow','‹'),right=node('button','carousel-arrow','›');left.type=right.type='button';left.setAttribute('aria-label',state.lang==='es'?'Desplazar hacia la izquierda':'Scroll left');right.setAttribute('aria-label',state.lang==='es'?'Desplazar hacia la derecha':'Scroll right');
     left.addEventListener('click',()=>carousel.scrollBy({left:-carousel.clientWidth*.8,behavior:'smooth'}));right.addEventListener('click',()=>carousel.scrollBy({left:carousel.clientWidth*.8,behavior:'smooth'}));controls.append(left,right);heading.append(titles,controls);videos.slice(0,12).forEach(v=>carousel.append(makeCard(v)));section.append(heading,carousel);
-    if(filterValue&&videos.length>12){const more=node('button','view-category',state.lang==='es'?`Ver los ${videos.length} vídeos →`:`View all ${videos.length} videos →`);more.type='button';more.addEventListener('click',()=>{const select=$(filterSelector);select.value=filterValue;const field=filterSelector==='#eventFilter'?'event':'category';state.appliedFilters[field]=filterValue;state.shown=state.pageSize;render();$('#searchResults').scrollIntoView({behavior:'smooth',block:'start'});});section.append(more);}
+    if(filterValue&&videos.length>12){const more=node('button','view-category',state.lang==='es'?`Ver los ${videos.length} vídeos →`:`View all ${videos.length} videos →`);more.type='button';more.addEventListener('click',()=>{const select=$(filterSelector);select.value=filterValue;const field=filterSelector==='#eventFilter'?'event':'category';state.appliedFilters[field]=filterValue;if(field==='event')$('#sortSelect').value=eventSort;state.shown=state.pageSize;render();$('#searchResults').scrollIntoView({behavior:'smooth',block:'start'});});section.append(more);}
     return section;
   }
   function setCount(n, filtered) {$('#archiveCount').textContent=filtered?(n===1?t('resultOne'):t('resultMany').replace('{count}',n)):(n===1?t('videoCountOne'):t('videoCountMany').replace('{count}',n));}
@@ -226,6 +254,7 @@
   }
   const filterFields={category:'#categoryFilter',event:'#eventFilter',language:'#videoLanguageFilter',channel:'#channelFilter',uploadFrom:'#uploadFrom',uploadTo:'#uploadTo',addedFrom:'#addedFrom',addedTo:'#addedTo'};
   const defaultSort = 'catalogue_desc';
+  const eventSort = 'upload_asc';
   let shareTimer;
   function selectionParams() {
     const params = new URLSearchParams();
@@ -235,7 +264,7 @@
       if (value) params.set(key,value);
     }
     const sort = $('#sortSelect').value;
-    if (sort !== defaultSort) params.set('sort',sort);
+    if (sort !== (state.appliedFilters.event ? eventSort : defaultSort)) params.set('sort',sort);
     return params;
   }
   function activeFilters() {
@@ -244,14 +273,15 @@
   function readSelection(params) {
     $('#searchInput').value = params.get('q') || '';
     const sort = $('#sortSelect');
-    sort.value = params.get('sort') || defaultSort;
-    if (!sort.value) sort.value = defaultSort;
     for (const [key,selector] of Object.entries(filterFields)) {
       const field = $(selector);
       field.value = params.get(key) || '';
       if (!field.value) field.value = '';
       state.appliedFilters[key] = field.value;
     }
+    const fallback = state.appliedFilters.event ? eventSort : defaultSort;
+    sort.value = params.get('sort') || fallback;
+    if (!sort.value) sort.value = fallback;
     state.shown = state.pageSize;
   }
   function shareLabel() {
@@ -417,6 +447,8 @@
     });
     $('#clearFilters').addEventListener('click',()=>{Object.values(filterFields).forEach(selector=>$(selector).value='');state.appliedFilters=Object.fromEntries(Object.keys(filterFields).map(key=>[key,'']));state.shown=state.pageSize;render();});
     const applyFilters=()=>{
+      const nextEvent=$('#eventFilter').value;
+      if(nextEvent && nextEvent!==state.appliedFilters.event) $('#sortSelect').value=eventSort;
       state.appliedFilters=Object.fromEntries(Object.entries(filterFields).map(([key,selector])=>[key,$(selector).value]));
       state.shown=state.pageSize;$('#filterDetails').open=false;render();
       $('#searchInput').scrollIntoView({block:'nearest'});

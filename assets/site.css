@@ -82,3 +82,20 @@ html:lang(es) #collection{--action-width:210px}
 .explore-search{position:relative;min-width:0}
 @media(max-width:850px){.search-panel:has(#resetSelection:not([hidden])){row-gap:40px}}
 @media(max-width:640px){.explore-search{grid-column:1/-1}.selection-actions:not([hidden]){margin-top:0}}
+
+.title-preview {
+  position: fixed;
+  z-index: 9999;
+  width: max-content;
+  max-width: min(340px, calc(100vw - 24px));
+  box-sizing: border-box;
+  padding: 8px 12px;
+  background: #22241f;
+  border: 1px solid #736849;
+  border-radius: 8px;
+  color: #fffaf0;
+  box-shadow: 0 4px 16px #0005;
+  font: 500 14px/1.4 var(--display);
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
