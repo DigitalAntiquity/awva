@@ -38,7 +38,7 @@
   .player-dialog[open]{padding:6px}
   .player-window{padding:10px}
   .player-header{margin-bottom:8px}
-  .player-footnote,.player-header .eyebrow{display:none}
+  .player-footnote{display:none}
 }
 @media(max-width:480px),(max-height:440px){
   .player-header{gap:10px}
@@ -98,4 +98,11 @@ html:lang(es) #collection{--action-width:210px}
   font: 500 14px/1.4 var(--display);
   overflow-wrap: anywhere;
   pointer-events: none;
+}
+
+.player-header>div{flex:1}
+.awva-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.awva-id{white-space:nowrap;margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-height:440px),(max-width:380px){
+  .player-header .awva-heading{font-size:9px;letter-spacing:.11em}
 }
