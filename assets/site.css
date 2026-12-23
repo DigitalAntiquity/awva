@@ -106,3 +106,26 @@ html:lang(es) #collection{--action-width:210px}
 @media(max-height:440px),(max-width:380px){
   .player-header .awva-heading{font-size:9px;letter-spacing:.11em}
 }
+
+.date-trigger{display:flex;align-items:center;justify-content:space-between;height:37px;padding:0 9px;border:1px solid #3d4039;background:#111310;color:var(--text);border-radius:2px;font-size:11px;cursor:pointer}
+.date-trigger::after{content:"";width:12px;height:12px;border:1px solid currentColor;border-radius:2px;background:linear-gradient(transparent 3px,currentColor 3px 4px,transparent 4px)}
+.date-picker{margin:auto;padding:14px;width:min(320px,94vw);max-height:94dvh;background:#1a1d19;color:var(--text);border:1px solid #545649;border-radius:8px;font-size:14px}
+.date-picker::backdrop{background:#0008}
+.date-picker-row,.date-grid{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.date-picker button,.date-picker select,.date-picker input{font:inherit;color:inherit;background:#111310;border:1px solid #454840;border-radius:4px;padding:4px;min-width:0;height:34px}
+.date-picker select{flex:1}
+.date-picker input{width:72px}
+.date-picker button{cursor:pointer;min-width:30px;color:var(--gold);background:transparent;border-color:transparent}
+.date-picker button:hover,.date-picker button:focus-visible{border-color:var(--gold)}
+.date-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;margin:10px 0}
+.date-grid span{font-size:11px;color:#b1b2aa}
+.date-grid button{color:inherit}
+.date-grid [aria-current]{border-color:#847456}
+.date-grid [aria-pressed=true]{background:var(--gold);color:#111310}
+@media(max-height:400px){.date-grid{margin:2px 0}.date-picker{padding:6px}.date-picker button,.date-picker input,.date-picker select{height:25px;padding:1px}}
+
+.video-card,.card-body{display:flex;flex-direction:column}
+.card-body{flex:1}
+.card-footer{margin-top:auto;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding-top:11px}
+.card-footer .card-report{margin:0;text-align:left}
+.card-footer .awva-id{align-self:flex-end;font-size:9px;font-weight:700;letter-spacing:.15em;color:var(--gold)}
