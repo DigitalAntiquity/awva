@@ -212,6 +212,33 @@
   window.addEventListener('scroll',hidePreview,true);
   window.addEventListener('resize',hidePreview);
   document.addEventListener('keydown',e=>{if(e.key==='Escape')hidePreview();});
+  function makeAwvaButton(id) {
+    const button=node('button','awva-id',id);
+    button.type='button';
+    const es=state.lang==='es';
+    button.title=es?'Copiar enlace al vídeo':'Copy video link';
+    button.setAttribute('aria-label',button.title+' · '+id);
+    const status=node('span','awva-copy-status');
+    status.setAttribute('role','status');
+    button.append(status);
+    let timer;
+    button.addEventListener('click',async event=>{
+      event.stopPropagation();
+      const url=new URL(location.pathname,location.origin);
+      url.searchParams.set('q',id);
+      clearTimeout(timer);
+      status.textContent='';
+      try {
+        await navigator.clipboard.writeText(url.href);
+        status.textContent=es?'Enlace al vídeo copiado':'Video link copied';
+        clearTimeout(timer);
+        timer=setTimeout(()=>{status.textContent='';},2000);
+      } catch {
+        window.prompt(es?'Copia el enlace al vídeo':'Copy the video link',url.href);
+      }
+    });
+    return button;
+  }
   function makeCard(video) {
     const card=node('article','video-card');
     const play=node('button','card-play');play.type='button';play.setAttribute('aria-label',state.lang==='es'?`Reproducir ${titleOf(video)}`:`Play ${titleOf(video)}`);play.addEventListener('click',()=>openPlayer(video,play));
@@ -234,7 +261,7 @@
     body.append(node('p','card-date',displayDate(uploadDate(video))));
     const report=node('button','card-report',t('reportLink'));report.type='button';report.addEventListener('click',event=>{event.stopPropagation();openFeedbackForm('report',video,report);});
     const footer=node('div','card-footer');
-    footer.append(report,node('span','awva-id',video.awva_id));
+    footer.append(report,makeAwvaButton(video.awva_id));
     body.append(footer);
     card.addEventListener('click',event=>{if(!event.target.closest('button'))openPlayer(video,play);});card.append(play,body);return card;
   }
@@ -447,7 +474,9 @@
   }
   function openPlayer(video, opener) {
     const id=String(videoId(video)||'');const iframe=$('#youtubePlayer'), direct=$('#youtubeDirectLink');state.currentVideoId=/^[A-Za-z0-9_-]{11}$/.test(id)?id:'';
-    $('#playerAwvaId').textContent=video.awva_id;
+    const shareId=makeAwvaButton(video.awva_id);
+    shareId.id='playerAwvaId';
+    $('#playerAwvaId').replaceWith(shareId);
     $('#playerTitle').textContent=titleOf(video)||'Untitled video';
     const eventButton = $('#playerEvent');
     const eventName = eventOf(video);
