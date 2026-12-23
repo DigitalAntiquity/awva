@@ -47,8 +47,9 @@
   const uploadDate = video => val(video.youtube_upload_timestamp, video.youtube_upload_date, video.upload_date, video.youtube_upload_api_value, '');
   const uploadTime = video => {const raw=uploadDate(video);if(!raw)return 0;const time=new Date(raw).getTime();return Number.isFinite(time)?time:0;};
   const addedDate = video => val(video.catalogue_added_at, video.added_at, video.catalogue_date, '');
+  const awvaNumber = video => Number(/^AWVA (\d+)$/.exec(video.awva_id)?.[1]);
   function compareAdded(a, b, ascending = false) {
-    const left = Date.parse(addedDate(a)), right = Date.parse(addedDate(b));
+    const left = awvaNumber(a), right = awvaNumber(b);
     if (!Number.isFinite(left)) return Number.isFinite(right) ? 1 : 0;
     if (!Number.isFinite(right)) return -1;
     return ascending ? left - right : right - left;
