@@ -257,11 +257,16 @@
     if(eventName){
       const row=node('div','card-event-row');
       const label=node('span','card-event-label',t('event')+':');
-      const eventButton=node('button','card-event',eventName+' ↗');
-      eventButton.type='button';
+      const link=node('a','card-event',eventName+' ↗');
+      const eventKey=eventCanonical(video);
+      link.href='?'+new URLSearchParams({event:eventKey});
       row.addEventListener('click',event=>event.stopPropagation());
-      eventButton.addEventListener('click',()=>applyEventFilter(eventCanonical(video)));
-      row.append(label,eventButton);
+      link.addEventListener('click',event=>{
+        if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+        event.preventDefault();
+        applyEventFilter(eventKey);
+      });
+      row.append(label,' ',link);
       body.append(row);
     }
     const titleButton=node('button','card-title-button',titleOf(video)||'Untitled video');titleButton.type='button';titleButton.setAttribute('aria-label',state.lang==='es'?`Reproducir ${titleOf(video)}`:`Play ${titleOf(video)}`);titleButton.addEventListener('click',()=>openPlayer(video,titleButton));body.append(titleButton);

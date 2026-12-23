@@ -20,9 +20,9 @@
 
 @media(max-width:640px){.filter-grid{left:0;right:auto}}
 
-.card-event-row{display:flex;align-items:baseline;gap:4px;margin:0 0 8px;font-size:10px;color:var(--muted);cursor:default}
-.card-event-label{flex:none}
-.card-event{min-width:0;overflow-wrap:anywhere;margin:0;padding:0;border:0;background:transparent;color:var(--gold2);font-size:10px;text-align:left;cursor:pointer}.card-event:hover,.card-event:focus-visible{text-decoration:underline}
+.card-event-row{margin:0 0 8px;font-size:10px;color:var(--gold2);cursor:default}
+
+.card-event{display:inline;overflow-wrap:anywhere;color:inherit;text-decoration:none;cursor:pointer}.card-event:hover,.card-event:focus-visible{text-decoration:underline}
 
 .player-dialog[open]{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 .player-dialog[open] .player-window{max-height:100%;overflow:auto}
