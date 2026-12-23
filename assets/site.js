@@ -253,7 +253,17 @@
     heading.textContent=category;
     body.append(heading);
     const tags=termLocalized(video,'tags');if(tags.length)body.append(node('p','card-tags',tags.join(' · ')));
-    const eventName=eventOf(video);if(eventName){const eventButton=node('button','card-event',`${state.lang==='es'?'Evento':'Event'}: ${eventName} ↗`);eventButton.type='button';eventButton.addEventListener('click',event=>{event.stopPropagation();applyEventFilter(eventCanonical(video));});body.append(eventButton);}
+    const eventName=eventOf(video);
+    if(eventName){
+      const row=node('div','card-event-row');
+      const label=node('span','card-event-label',t('event')+':');
+      const eventButton=node('button','card-event',eventName+' ↗');
+      eventButton.type='button';
+      row.addEventListener('click',event=>event.stopPropagation());
+      eventButton.addEventListener('click',()=>applyEventFilter(eventCanonical(video)));
+      row.append(label,eventButton);
+      body.append(row);
+    }
     const titleButton=node('button','card-title-button',titleOf(video)||'Untitled video');titleButton.type='button';titleButton.setAttribute('aria-label',state.lang==='es'?`Reproducir ${titleOf(video)}`:`Play ${titleOf(video)}`);titleButton.addEventListener('click',()=>openPlayer(video,titleButton));body.append(titleButton);
     for(const type of ['pointerenter','focus'])titleButton.addEventListener(type,showPreview);
     for(const type of ['pointerleave','blur','click'])titleButton.addEventListener(type,hidePreview);
